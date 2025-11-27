@@ -1,0 +1,80 @@
+<%
+const title = 'BioLabMate - Home';
+%>
+<%- include('layout') %>
+<div class="home-page-wrapper">
+<div class="posts-container">
+    <h1>Latest Posts</h1>
+    
+    <% if (posts.length === 0) { %>
+        <p class="no-posts">No posts found.</p>
+    <% } else { %>
+        <div class="posts-grid">
+            <% posts.forEach(post => { %>
+                <article class="post-card">
+                    <% if (post.contentType === 'text') { %>
+                        <h2><a href="/posts/<%= post._id %>"><%= post.title %></a></h2>
+                        <p class="excerpt"><%= post.content.substring(0, 150) %><% if (post.content.length > 150) { %>...<% } %></p>
+                        <div class="post-meta">
+                            <span class="date"><%= new Date(post.createdAt).toLocaleDateString() %></span>
+                        </div>
+                    <% } else if (post.contentType === 'image') { %>
+                        <% if (post.images && post.images.length > 0) { %>
+                            <div class="post-image">
+                                <a href="/posts/<%= post._id %>">
+                                    <img src="<%= post.images[0].url %>" alt="<%= post.images[0].alt %>">
+                                </a>
+                            </div>
+                        <% } %>
+                        <h2><a href="/posts/<%= post._id %>"><%= post.title %></a></h2>
+                        <div class="post-meta">
+                            <span class="date"><%= new Date(post.createdAt).toLocaleDateString() %></span>
+                        </div>
+                    <% } else if (post.contentType === 'image+text') { %>
+                        <% if (post.images && post.images.length > 0) { %>
+                            <div class="post-image">
+                                <a href="/posts/<%= post._id %>">
+                                    <img src="<%= post.images[0].url %>" alt="<%= post.images[0].alt %>">
+                                </a>
+                            </div>
+                        <% } %>
+                        <h2><a href="/posts/<%= post._id %>"><%= post.title %></a></h2>
+                        <p class="excerpt"><%= post.content.substring(0, 100) %><% if (post.content.length > 100) { %>...<% } %></p>
+                        <div class="post-meta">
+                            <span class="date"><%= new Date(post.createdAt).toLocaleDateString() %></span>
+                        </div>
+                    <% } else if (post.contentType === 'link') { %>
+                        <h2><a href="/posts/<%= post._id %>"><%= post.title %></a></h2>
+                        <% if (post.link) { %>
+                            <div class="link-preview">
+                                <a href="<%= post.link.url %>" target="_blank" rel="noopener noreferrer" class="external-link">
+                                    <%= post.link.url %> →
+                                </a>
+                            </div>
+                        <% } %>
+                        <div class="post-meta">
+                            <span class="date"><%= new Date(post.createdAt).toLocaleDateString() %></span>
+                        </div>
+                    <% } %>
+                </article>
+            <% }); %>
+        </div>
+        
+        <% if (totalPages > 1) { %>
+            <div class="pagination">
+                <% if (hasPrevPage) { %>
+                    <a href="?page=<%= currentPage - 1 %>" class="btn">Previous</a>
+                <% } %>
+                <span>Page <%= currentPage %> of <%= totalPages %></span>
+                <% if (hasNextPage) { %>
+                    <a href="?page=<%= currentPage + 1 %>" class="btn">Next</a>
+                <% } %>
+            </div>
+        <% } %>
+    <% } %>
+</div>
+</div>
+<%- include('partials/footer') %>
+</main>
+</body>
+</html>

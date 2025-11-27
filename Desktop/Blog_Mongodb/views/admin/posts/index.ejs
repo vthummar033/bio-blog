@@ -1,0 +1,70 @@
+<%
+const title = 'Admin - Posts - Bio Blog';
+%>
+<%- include('../../layout') %>
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Manage Posts</h1>
+        <a href="/admin/posts/new" class="btn btn-primary">Create New Post</a>
+    </div>
+    
+    <div class="filter-section">
+        <form method="GET" action="/admin/posts" class="filter-form">
+            <label for="contentType">Filter by Type:</label>
+            <select name="contentType" id="contentType" onchange="this.form.submit()">
+                <option value="">All Types</option>
+                <option value="text" <%= contentType === 'text' ? 'selected' : '' %>>Text</option>
+                <option value="image" <%= contentType === 'image' ? 'selected' : '' %>>Image</option>
+                <option value="image+text" <%= contentType === 'image+text' ? 'selected' : '' %>>Image + Text</option>
+                <option value="link" <%= contentType === 'link' ? 'selected' : '' %>>Link</option>
+            </select>
+        </form>
+    </div>
+    
+    <% if (posts.length === 0) { %>
+        <p class="no-posts">No posts found.</p>
+    <% } else { %>
+        <table class="posts-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% posts.forEach(post => { %>
+                    <tr>
+                        <td><%= post.title %></td>
+                        <td><span class="badge badge-<%= post.contentType %>"><%= post.contentType %></span></td>
+                        <td><%= new Date(post.createdAt).toLocaleDateString() %></td>
+                        <td class="actions">
+                            <a href="/posts/<%= post._id %>" target="_blank" class="btn btn-sm">View</a>
+                            <a href="/admin/posts/<%= post._id %>/edit" class="btn btn-sm">Edit</a>
+                            <form action="/admin/posts/<%= post._id %>/delete" method="POST" class="inline-form">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+        
+        <% if (totalPages > 1) { %>
+            <div class="pagination">
+                <% if (hasPrevPage) { %>
+                    <a href="?page=<%= currentPage - 1 %><%= contentType ? '&contentType=' + contentType : '' %>" class="btn">Previous</a>
+                <% } %>
+                <span>Page <%= currentPage %> of <%= totalPages %></span>
+                <% if (hasNextPage) { %>
+                    <a href="?page=<%= currentPage + 1 %><%= contentType ? '&contentType=' + contentType : '' %>" class="btn">Next</a>
+                <% } %>
+            </div>
+        <% } %>
+    <% } %>
+</div>
+<%- include('../../partials/footer') %>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<header class="header">
+    <div class="container">
+        <nav class="nav">
+            <a href="/" class="logo">BioLabMate</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <% if (typeof session !== 'undefined' && session.adminId) { %>
+                    <a href="/admin/posts">Admin</a>
+                    <form action="/admin/logout" method="POST" class="inline-form">
+                        <button type="submit" class="btn-link">Logout</button>
+                    </form>
+                <% } else { %>
+                    <a href="/admin/login">Admin Login</a>
+                <% } %>
+            </div>
+        </nav>
+    </div>
+</header>
+

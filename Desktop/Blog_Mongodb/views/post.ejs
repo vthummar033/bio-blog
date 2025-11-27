@@ -1,0 +1,119 @@
+<%
+const title = post.title + ' - BioLabMate';
+%>
+<%- include('layout') %>
+<div class="post-detail">
+    <article class="post-full">
+        <h1><%= post.title %></h1>
+        <div class="post-meta">
+            <span class="date">Published: <%= new Date(post.createdAt).toLocaleDateString() %></span>
+        </div>
+        
+        <div class="post-content">
+            <% if (post.contentType === 'text') { %>
+                <div class="text-content">
+                    <% 
+                    // Handle paragraph breaks (double newlines) and line breaks (single newlines)
+                    if (post.content && post.content.trim()) {
+                        // Split by double newlines (paragraph breaks)
+                        const paragraphs = post.content.split(/\n\s*\n+/).filter(p => p.trim());
+                        
+                        if (paragraphs.length > 0) {
+                            paragraphs.forEach((para) => {
+                                // Replace single newlines within paragraph with <br>
+                                const formattedPara = para.trim().replace(/\n/g, '<br>');
+                    %>
+                        <p><%- formattedPara %></p>
+                    <% 
+                            });
+                        } else {
+                            // Fallback: if no paragraph breaks, treat as single paragraph with line breaks
+                            const formattedContent = post.content.trim().replace(/\n/g, '<br>');
+                    %>
+                        <p><%- formattedContent %></p>
+                    <% 
+                        }
+                    }
+                    %>
+                </div>
+            <% } else if (post.contentType === 'image') { %>
+                <% if (post.images && post.images.length > 0) { %>
+                    <div class="images-gallery">
+                        <% post.images.forEach(image => { %>
+                            <figure class="image-item">
+                                <img src="<%= image.url %>" alt="<%= image.alt %>">
+                                <% if (image.caption) { %>
+                                    <figcaption><%= image.caption %></figcaption>
+                                <% } %>
+                            </figure>
+                        <% }); %>
+                    </div>
+                <% } %>
+            <% } else if (post.contentType === 'image+text') { %>
+                <% if (post.images && post.images.length > 0) { %>
+                    <div class="images-gallery">
+                        <% post.images.forEach(image => { %>
+                            <figure class="image-item">
+                                <img src="<%= image.url %>" alt="<%= image.alt %>">
+                                <% if (image.caption) { %>
+                                    <figcaption><%= image.caption %></figcaption>
+                                <% } %>
+                            </figure>
+                        <% }); %>
+                    </div>
+                <% } %>
+                <div class="text-content">
+                    <% 
+                    // Handle paragraph breaks (double newlines) and line breaks (single newlines)
+                    if (post.content && post.content.trim()) {
+                        // Split by double newlines (paragraph breaks)
+                        const paragraphs = post.content.split(/\n\s*\n+/).filter(p => p.trim());
+                        
+                        if (paragraphs.length > 0) {
+                            paragraphs.forEach((para) => {
+                                // Replace single newlines within paragraph with <br>
+                                const formattedPara = para.trim().replace(/\n/g, '<br>');
+                    %>
+                        <p><%- formattedPara %></p>
+                    <% 
+                            });
+                        } else {
+                            // Fallback: if no paragraph breaks, treat as single paragraph with line breaks
+                            const formattedContent = post.content.trim().replace(/\n/g, '<br>');
+                    %>
+                        <p><%- formattedContent %></p>
+                    <% 
+                        }
+                    }
+                    %>
+                </div>
+            <% } else if (post.contentType === 'link') { %>
+                <% if (post.link) { %>
+                    <div class="link-content">
+                        <a href="<%= post.link.url %>" target="_blank" rel="noopener noreferrer" class="external-link-large">
+                            <%= post.link.url %> →
+                        </a>
+                        <% if (post.link.source) { %>
+                            <p class="link-source">Source: <%= post.link.source %></p>
+                        <% } %>
+                    </div>
+                <% } %>
+            <% } %>
+        </div>
+        
+        <% if (post.tags && post.tags.length > 0) { %>
+            <div class="post-tags">
+                <strong>Tags:</strong> 
+                <span class="tags-comma"><%= post.tags.join(', ') %></span>
+            </div>
+        <% } %>
+    </article>
+    
+    <div class="back-link">
+        <a href="/" class="btn">← Back to Posts</a>
+    </div>
+</div>
+<%- include('partials/footer') %>
+</main>
+</body>
+</html>

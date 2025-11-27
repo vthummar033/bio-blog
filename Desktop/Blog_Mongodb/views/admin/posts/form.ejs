@@ -1,0 +1,186 @@
+<%
+const title = (isEdit ? 'Edit' : 'Create') + ' Post - Bio Blog';
+%>
+<%- include('../../layout') %>
+<div class="admin-container">
+    <div class="admin-header">
+        <h1><%= isEdit ? 'Edit Post' : 'Create New Post' %></h1>
+        <a href="/admin/posts" class="btn">← Back to Posts</a>
+    </div>
+    
+    <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+    <% } %>
+    
+    <form action="<%= isEdit ? '/admin/posts/' + post._id : '/admin/posts' %>" method="POST" class="post-form" id="postForm">
+        <div class="form-group">
+            <label for="title">Title *</label>
+            <input type="text" id="title" name="title" value="<%= post ? post.title : '' %>" required minlength="5" maxlength="140">
+            <small>5-140 characters. Emojis are supported! 😊</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="contentType">Content Type *</label>
+            <select id="contentType" name="contentType" required onchange="toggleFields()">
+                <option value="">Select type...</option>
+                <option value="text" <%= post && post.contentType === 'text' ? 'selected' : '' %>>Text</option>
+                <option value="image" <%= post && post.contentType === 'image' ? 'selected' : '' %>>Image</option>
+                <option value="image+text" <%= post && post.contentType === 'image+text' ? 'selected' : '' %>>Image + Text</option>
+                <option value="link" <%= post && post.contentType === 'link' ? 'selected' : '' %>>Link</option>
+            </select>
+        </div>
+        
+        <div id="contentSection" class="form-section" style="display: none;">
+            <div class="form-group">
+                <label for="content">Content *</label>
+                <textarea id="content" name="content" rows="15" style="min-height: 200px;"><%= post && post.content ? post.content : '' %></textarea>
+                <small>Tip: Press Enter for a new line. Leave a blank line between paragraphs for paragraph breaks. Emojis are supported! 🎉</small>
+            </div>
+        </div>
+        
+        <div id="imagesSection" class="form-section" style="display: none;">
+            <div class="form-group">
+                <label>Images *</label>
+                <div id="imagesContainer">
+                    <!-- Images will be added here dynamically -->
+                </div>
+                <button type="button" class="btn btn-sm" onclick="addImageField()">Add Image</button>
+            </div>
+        </div>
+        
+        <div id="linkSection" class="form-section" style="display: none;">
+            <div class="form-group">
+                <label for="linkUrl">Link URL *</label>
+                <input type="url" id="linkUrl" name="linkUrl" value="<%= post && post.link ? post.link.url : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="linkSource">Link Source (optional)</label>
+                <input type="text" id="linkSource" name="linkSource" value="<%= post && post.link ? post.link.source : '' %>">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="tags">Tags (comma-separated)</label>
+            <input type="text" id="tags" name="tags" value="<%= post && post.tags ? post.tags.join(', ') : '' %>" placeholder="tag1, tag2, tag3">
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= isEdit ? 'Update Post' : 'Create Post' %></button>
+            <a href="/admin/posts" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Initialize form based on existing post
+    <% if (post && post.contentType) { %>
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleFields();
+            <% if (post.images && post.images.length > 0) { %>
+                <% post.images.forEach((image, index) => { %>
+                    addImageField('<%= image.url %>', '<%= image.alt %>', '<%= image.caption || '' %>');
+                <% }); %>
+            <% } %>
+        });
+    <% } %>
+    
+    function toggleFields() {
+        const contentType = document.getElementById('contentType').value;
+        const contentSection = document.getElementById('contentSection');
+        const imagesSection = document.getElementById('imagesSection');
+        const linkSection = document.getElementById('linkSection');
+        
+        // Hide all sections
+        contentSection.style.display = 'none';
+        imagesSection.style.display = 'none';
+        linkSection.style.display = 'none';
+        
+        // Show relevant sections
+        if (contentType === 'text' || contentType === 'image+text') {
+            contentSection.style.display = 'block';
+        }
+        if (contentType === 'image' || contentType === 'image+text') {
+            imagesSection.style.display = 'block';
+        }
+        if (contentType === 'link') {
+            linkSection.style.display = 'block';
+        }
+    }
+    
+    function addImageField(url = '', alt = '', caption = '') {
+        const container = document.getElementById('imagesContainer');
+        const index = container.children.length;
+        const div = document.createElement('div');
+        div.className = 'image-field';
+        div.innerHTML = `
+            <div class="form-group">
+                <label>Image URL *</label>
+                <input type="url" name="imageUrl_${index}" value="${url}" required>
+            </div>
+            <div class="form-group">
+                <label>Alt Text *</label>
+                <input type="text" name="imageAlt_${index}" value="${alt}" required>
+            </div>
+            <div class="form-group">
+                <label>Caption (optional)</label>
+                <input type="text" name="imageCaption_${index}" value="${caption}">
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">Remove</button>
+        `;
+        container.appendChild(div);
+    }
+    
+    // Process form submission
+    document.getElementById('postForm').addEventListener('submit', function(e) {
+        const contentType = document.getElementById('contentType').value;
+        const formData = new FormData(this);
+        
+        // Build images array
+        if (contentType === 'image' || contentType === 'image+text') {
+            const images = [];
+            let index = 0;
+            while (formData.has(`imageUrl_${index}`)) {
+                images.push({
+                    url: formData.get(`imageUrl_${index}`),
+                    alt: formData.get(`imageAlt_${index}`),
+                    caption: formData.get(`imageCaption_${index}`) || ''
+                });
+                index++;
+            }
+            // Add hidden input with JSON
+            const imagesInput = document.createElement('input');
+            imagesInput.type = 'hidden';
+            imagesInput.name = 'images';
+            imagesInput.value = JSON.stringify(images);
+            this.appendChild(imagesInput);
+        }
+        
+        // Build link object
+        if (contentType === 'link') {
+            const link = {
+                url: formData.get('linkUrl'),
+                source: formData.get('linkSource') || ''
+            };
+            const linkInput = document.createElement('input');
+            linkInput.type = 'hidden';
+            linkInput.name = 'link';
+            linkInput.value = JSON.stringify(link);
+            this.appendChild(linkInput);
+        }
+        
+        // Process tags
+        const tagsStr = formData.get('tags');
+        if (tagsStr) {
+            const tags = tagsStr.split(',').map(t => t.trim()).filter(t => t);
+            const tagsInput = document.createElement('input');
+            tagsInput.type = 'hidden';
+            tagsInput.name = 'tags';
+            tagsInput.value = JSON.stringify(tags);
+            this.appendChild(tagsInput);
+        }
+    });
+</script>
+<%- include('../../partials/footer') %>
+</main>
+</body>
+</html>
