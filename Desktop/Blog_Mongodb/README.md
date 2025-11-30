@@ -52,7 +52,7 @@ A full-stack Node.js blog application with MongoDB, featuring public blog posts 
 ## Routes
 
 ### Public Routes
-- `GET /` - List all blog posts (paginated)
+- `GET /` - List all blog posts
 - `GET /posts/:id` - View a single blog post
 
 ### Admin Routes
@@ -66,12 +66,12 @@ A full-stack Node.js blog application with MongoDB, featuring public blog posts 
 - `POST /admin/posts/:id` - Update a post
 - `POST /admin/posts/:id/delete` - Delete a post
 
-### API Routes (Optional)
-- `GET /api/posts` - Get all posts (JSON)
-- `GET /api/posts/:id` - Get a single post (JSON)
-- `POST /api/posts` - Create a post (JSON)
-- `PUT /api/posts/:id` - Update a post (JSON)
-- `DELETE /api/posts/:id` - Delete a post (JSON)
+### Routes with no frontend (returns JSON)
+- `GET /api/posts` - Get all posts
+- `GET /api/posts/:id` - Get a single post
+- `POST /api/posts` - Create a post
+- `PUT /api/posts/:id` - Update a post
+- `DELETE /api/posts/:id` - Delete a post
 
 ## Post Content Types
 
@@ -136,15 +136,15 @@ bio-blog/
 
 ## Features
 
-- ✅ Public blog post listing with pagination
-- ✅ Detailed post view with conditional rendering based on content type
-- ✅ Admin authentication with session management
-- ✅ Full CRUD operations for blog posts
-- ✅ Content type validation and conditional field requirements
-- ✅ Responsive, mobile-friendly design
-- ✅ MongoDB indexes for performance
-- ✅ Error handling and validation
-- ✅ Seed script for sample data
+-  Public blog post listing with pagination
+-  Detailed post view with conditional rendering based on content type
+-  Admin authentication with session management
+-  Full CRUD operations for blog posts
+-  Content type validation and conditional field requirements
+-  Responsive, mobile-friendly design
+-  MongoDB indexes for performance
+-  Error handling and validation
+-  Seed script for sample data
 
 ## Technologies Used
 
@@ -155,8 +155,4 @@ bio-blog/
 - **EJS** - Template engine
 - **express-session** - Session management
 - **bcrypt** - Password hashing
-
-## License
-
-ISC
 
